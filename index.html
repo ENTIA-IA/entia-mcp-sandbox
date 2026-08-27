@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENTIA MCP Sandbox</title>
+<meta name="description" content="Sandbox interactivo, sin build, para probar el servidor MCP de ENTIA desde el navegador.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050810;--bg2:#0a0e17;--panel:#0b111c;--panel2:#0e1524;
+  --line:rgba(130,150,190,.14);--line2:rgba(130,150,190,.24);
+  --acc:#3b82f6;--acc2:#60a5fa;--tx:#eaf0f8;--mut:#8a93a4;--dim:#6b7486;
+  --ok:#34d399;--warn:#fbbf24;--red:#f87171;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);line-height:1.6;min-height:100vh}
+.wrap{max-width:920px;margin:0 auto;padding:40px 24px 80px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--acc2);text-transform:uppercase;display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--acc)}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:800;letter-spacing:-.03em;margin:16px 0 10px}
+p.lead{color:#c0cad9;max-width:70ch;margin-bottom:8px}
+p.lead a{color:var(--acc2)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 28px}
+.badge{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:4px 9px;border-radius:6px;border:1px solid var(--line2);color:var(--mut)}
+.badge.ok{color:var(--ok);border-color:rgba(52,211,153,.4)}
+
+.panel{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:24px;margin-bottom:22px}
+.panel h2{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel h2 .n{font-family:var(--mono);color:var(--acc);font-size:13px}
+
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.tool-btn{font-family:var(--mono);font-size:12px;text-align:left;background:var(--panel2);border:1px solid var(--line2);color:var(--tx);padding:10px 12px;border-radius:9px;cursor:pointer;transition:.15s}
+.tool-btn:hover{border-color:var(--acc)}
+.tool-btn.active{border-color:var(--acc);background:rgba(59,130,246,.12);color:var(--acc2)}
+.tool-btn .q{display:block;font-family:var(--sans);color:var(--mut);font-size:11px;margin-top:3px;font-weight:400}
+
+label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row > div{flex:1;min-width:140px}
+input{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:10px 12px;color:var(--tx);font-family:var(--mono);font-size:13.5px}
+input:focus{outline:none;border-color:var(--acc)}
+
+.actions{display:flex;gap:10px;align-items:center;margin-top:18px}
+button.run{font-family:var(--mono);font-weight:700;font-size:13px;background:var(--acc);color:#fff;border:0;padding:12px 22px;border-radius:10px;cursor:pointer;transition:.15s}
+button.run:hover{background:var(--acc2)}
+button.run:disabled{opacity:.5;cursor:default}
+.status{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.status.err{color:var(--red)}
+.status.ok{color:var(--ok)}
+
+pre{background:#04070d;border:1px solid var(--line2);border-radius:12px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#cfe0f7;white-space:pre-wrap;word-break:break-word;min-height:60px;margin-top:14px}
+pre.empty{color:var(--dim)}
+.curl{background:#04070d;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--mono);font-size:11.5px;color:var(--dim);overflow-x:auto;white-space:pre;margin-top:10px}
+
+footer{text-align:center;color:var(--dim);font-family:var(--mono);font-size:12px;padding-top:20px;border-top:1px solid var(--line)}
+footer a{color:var(--acc2)}
+a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<span class="eyebrow">Sandbox · sin build · sin registro</span>
+<h1>ENTIA MCP, probado en vivo desde tu navegador</h1>
+<p class="lead">Esta página llama directamente a <code>https://mcp.entia.systems/mcp</code> con
+<code>fetch()</code>. No hay servidor intermedio: lo que ves es la respuesta real del servidor de
+producción. Referencia completa en
+<a href="https://entia.systems/mcp-docs" target="_blank" rel="noopener">entia.systems/mcp-docs</a>.</p>
+<div class="badges">
+  <span class="badge ok">CORS abierto — verificado</span>
+  <span class="badge">JSON-RPC 2.0</span>
+  <span class="badge">6 herramientas sin credencial</span>
+</div>
+
+<div class="panel">
+  <h2><span class="n">01</span> Elige una herramienta</h2>
+  <div class="tools" id="tools"></div>
+
+  <div id="fields"></div>
+
+  <div class="actions">
+    <button class="run" id="run">Llamar a la tool ›_</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <div class="curl" id="curlPreview"></div>
+</div>
+
+<div class="panel">
+  <h2><span class="n">02</span> Respuesta real</h2>
+  <pre class="empty" id="output">// aquí aparece la respuesta JSON tal como la sirve el servidor</pre>
+</div>
+
+<footer>
+  Sandbox de <a href="https://entia.systems" target="_blank" rel="noopener">ENTIA</a> ·
+  <a href="https://entia.systems/mcp-docs" target="_blank" rel="noopener">Referencia completa</a> ·
+  <a href="https://github.com/ENTIA-IA/entia-mcp-sandbox" target="_blank" rel="noopener">Código de este sandbox</a>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MCP_ENDPOINT = "https://mcp.entia.systems/mcp";
+
+  // Las 6 tools que responden sin credencial. `example` precarga la llamada
+  // que ya se ha probado y funciona; los campos siguen siendo editables.
+  var TOOLS = [
+    {
+      name: "entity_lookup",
+      question: "¿Quién es esta empresa?",
+      fields: [{ key: "q", label: "CIF, VAT, LEI o nombre", value: "A28015865" }],
+    },
+    {
+      name: "search_entities",
+      question: "Buscar empresas verificadas",
+      fields: [
+        { key: "q", label: "Texto de búsqueda", value: "dental" },
+        { key: "country", label: "País (ISO-2)", value: "es" },
+        { key: "city", label: "Ciudad", value: "Madrid" },
+        { key: "sector", label: "Sector", value: "dental" },
+      ],
+    },
+    {
+      name: "verify_vat",
+      question: "¿Este IVA europeo es válido?",
+      fields: [{ key: "q", label: "Número de VAT", value: "IE6388047V" }],
+    },
+    {
+      name: "get_showcase",
+      question: "Muestra del corpus (gratis, sin cuota)",
+      fields: [],
+    },
+    {
+      name: "get_platform_stats",
+      question: "Tamaño del corpus ahora mismo",
+      fields: [],
+    },
+    {
+      name: "get_entia_home",
+      question: "Grafo JSON-LD de una ficha publicada",
+      fields: [
+        { key: "country", label: "País", value: "es" },
+        { key: "sector", label: "Sector", value: "dental" },
+        { key: "city", label: "Ciudad", value: "madrid" },
+        { key: "slug", label: "Slug de la empresa", value: "albus-dental-studio-dentista-en-mirasierra" },
+      ],
+    },
+  ];
+
+  var current = TOOLS[0];
+  var toolsEl = document.getElementById("tools");
+  var fieldsEl = document.getElementById("fields");
+  var outputEl = document.getElementById("output");
+  var statusEl = document.getElementById("status");
+  var curlEl = document.getElementById("curlPreview");
+  var runBtn = document.getElementById("run");
+
+  function esc(s) {
+    var d = document.createElement("div");
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function renderTools() {
+    toolsEl.innerHTML = TOOLS.map(function (t, i) {
+      return (
+        '<button class="tool-btn' + (t === current ? " active" : "") + '" data-i="' + i + '">' +
+        esc(t.name) + '<span class="q">' + esc(t.question) + "</span></button>"
+      );
+    }).join("");
+    Array.prototype.forEach.call(toolsEl.querySelectorAll(".tool-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        current = TOOLS[Number(btn.getAttribute("data-i"))];
+        renderTools();
+        renderFields();
+        updateCurlPreview();
+      });
+    });
+  }
+
+  function renderFields() {
+    if (!current.fields.length) {
+      fieldsEl.innerHTML =
+        '<p style="color:var(--mut);font-family:var(--mono);font-size:12.5px;margin-top:6px">' +
+        "Esta herramienta no admite parámetros.</p>";
+      return;
+    }
+    fieldsEl.innerHTML =
+      '<label>Argumentos</label><div class="row">' +
+      current.fields
+        .map(function (f) {
+          return (
+            "<div><input data-key=\"" + esc(f.key) + '" placeholder="' + esc(f.label) +
+            '" value="' + esc(f.value) + '"></div>'
+          );
+        })
+        .join("") +
+      "</div>";
+    Array.prototype.forEach.call(fieldsEl.querySelectorAll("input"), function (inp) {
+      inp.addEventListener("input", updateCurlPreview);
+    });
+  }
+
+  function collectArgs() {
+    var out = {};
+    Array.prototype.forEach.call(fieldsEl.querySelectorAll("input"), function (inp) {
+      var v = inp.value.trim();
+      if (v) out[inp.getAttribute("data-key")] = v;
+    });
+    return out;
+  }
+
+  function buildPayload() {
+    return {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: current.name, arguments: collectArgs() },
+    };
+  }
+
+  function updateCurlPreview() {
+    var body = JSON.stringify(buildPayload());
+    curlEl.textContent =
+      "curl -s -X POST " + MCP_ENDPOINT + " \\\n" +
+      "  -H 'Content-Type: application/json' \\\n" +
+      "  -d '" + body + "'";
+  }
+
+  async function run() {
+    runBtn.disabled = true;
+    statusEl.textContent = "llamando al servidor...";
+    statusEl.className = "status";
+    outputEl.className = "";
+    outputEl.textContent = "";
+    var t0 = performance.now();
+    try {
+      var res = await fetch(MCP_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildPayload()),
+      });
+      var rpc = await res.json();
+      var ms = Math.round(performance.now() - t0);
+
+      if (rpc.error) {
+        // Error de PROTOCOLO: tool o argumentos desconocidos.
+        statusEl.textContent = "error de protocolo (" + ms + " ms)";
+        statusEl.className = "status err";
+        outputEl.textContent = JSON.stringify(rpc.error, null, 2);
+        return;
+      }
+
+      var payload = JSON.parse(rpc.result.content[0].text);
+      if (rpc.result.isError) {
+        // Error de HERRAMIENTA (falta plan, DPA...). HTTP sigue en 200: así
+        // lo prescribe la especificación de MCP.
+        statusEl.textContent = "la herramienta devolvió un error (" + ms + " ms) — HTTP " + res.status;
+        statusEl.className = "status err";
+      } else {
+        statusEl.textContent = "HTTP " + res.status + " · " + ms + " ms";
+        statusEl.className = "status ok";
+      }
+      outputEl.textContent = JSON.stringify(payload, null, 2);
+    } catch (e) {
+      statusEl.textContent = "fallo de red: " + e.message;
+      statusEl.className = "status err";
+      outputEl.textContent = "// no se pudo contactar con el servidor";
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener("click", run);
+  renderTools();
+  renderFields();
+  updateCurlPreview();
+})();
+</script>
+</body>
+</html>
