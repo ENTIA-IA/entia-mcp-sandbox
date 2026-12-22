@@ -64,7 +64,7 @@ a{color:var(--acc2)}
 <body>
 <div class="wrap">
 
-<span class="eyebrow">Sandbox · sin build · sin registro</span>
+<span class="eyebrow">Sandbox · sin build · sin clave</span>
 <h1>ENTIA MCP, probado en vivo desde tu navegador</h1>
 <p class="lead">Esta página llama directamente a <code>https://mcp.entia.systems/mcp</code> con
 <code>fetch()</code>. No hay servidor intermedio: lo que ves es la respuesta real del servidor de
@@ -73,7 +73,7 @@ producción. Referencia completa en
 <div class="badges">
   <span class="badge ok">CORS abierto — verificado</span>
   <span class="badge">JSON-RPC 2.0</span>
-  <span class="badge">6 herramientas sin credencial</span>
+  <span class="badge">8 herramientas · cobertura es gratis y sin clave</span>
 </div>
 
 <div class="panel">
@@ -95,6 +95,13 @@ producción. Referencia completa en
   <pre class="empty" id="output">// aquí aparece la respuesta JSON tal como la sirve el servidor</pre>
 </div>
 
+<div class="panel">
+  <h2><span class="n">03</span> Las 7 herramientas de pago</h2>
+  <p style="color:#c0cad9">Verificar una empresa, cribar sanciones, ver contratos y ayudas, habilitaciones, hoja registral,
+  expediente completo y vigilancia necesitan una clave. Se paga por consulta con dato, desde 0,05 € sin impuestos.
+  <a href="https://entia.systems/mcp-setup" target="_blank" rel="noopener">Consigue una clave</a>.</p>
+</div>
+
 <footer>
   Sandbox de <a href="https://entia.systems" target="_blank" rel="noopener">ENTIA</a> ·
   <a href="https://entia.systems/mcp-docs" target="_blank" rel="noopener">Referencia completa</a> ·
@@ -109,48 +116,20 @@ producción. Referencia completa en
 
   var MCP_ENDPOINT = "https://mcp.entia.systems/mcp";
 
-  // Las 6 tools que responden sin credencial. `example` precarga la llamada
-  // que ya se ha probado y funciona; los campos siguen siendo editables.
+  // Lo que el servidor responde sin clave: la lista de tools y `cobertura`.
+  // Las otras 7 tools necesitan una clave de https://entia.systems/mcp-setup;
+  // esta página no la pide a propósito.
   var TOOLS = [
     {
-      name: "entity_lookup",
-      question: "¿Quién es esta empresa?",
-      fields: [{ key: "q", label: "CIF, VAT, LEI o nombre", value: "A28015865" }],
+      name: "cobertura",
+      question: "Países, identificadores y precios (gratis)",
+      fields: [{ key: "pais", label: "País: ES, FR, GB, NO, FI, EE, IE o LEI (vacío = todos)", value: "ES" }],
     },
     {
-      name: "search_entities",
-      question: "Buscar empresas verificadas",
-      fields: [
-        { key: "q", label: "Texto de búsqueda", value: "dental" },
-        { key: "country", label: "País (ISO-2)", value: "es" },
-        { key: "city", label: "Ciudad", value: "Madrid" },
-        { key: "sector", label: "Sector", value: "dental" },
-      ],
-    },
-    {
-      name: "verify_vat",
-      question: "¿Este IVA europeo es válido?",
-      fields: [{ key: "q", label: "Número de VAT", value: "IE6388047V" }],
-    },
-    {
-      name: "get_showcase",
-      question: "Muestra del corpus (gratis, sin cuota)",
+      name: "tools/list",
+      method: "tools/list",
+      question: "Las 8 herramientas y sus parámetros",
       fields: [],
-    },
-    {
-      name: "get_platform_stats",
-      question: "Tamaño del corpus ahora mismo",
-      fields: [],
-    },
-    {
-      name: "get_entia_home",
-      question: "Grafo JSON-LD de una ficha publicada",
-      fields: [
-        { key: "country", label: "País", value: "es" },
-        { key: "sector", label: "Sector", value: "dental" },
-        { key: "city", label: "Ciudad", value: "madrid" },
-        { key: "slug", label: "Slug de la empresa", value: "albus-dental-studio-dentista-en-mirasierra" },
-      ],
     },
   ];
 
@@ -218,6 +197,9 @@ producción. Referencia completa en
   }
 
   function buildPayload() {
+    if (current.method) {
+      return { jsonrpc: "2.0", id: 1, method: current.method, params: {} };
+    }
     return {
       jsonrpc: "2.0",
       id: 1,
@@ -231,6 +213,7 @@ producción. Referencia completa en
     curlEl.textContent =
       "curl -s -X POST " + MCP_ENDPOINT + " \\\n" +
       "  -H 'Content-Type: application/json' \\\n" +
+      "  -H 'Accept: application/json, text/event-stream' \\\n" +
       "  -d '" + body + "'";
   }
 
@@ -244,7 +227,10 @@ producción. Referencia completa en
     try {
       var res = await fetch(MCP_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json, text/event-stream",
+        },
         body: JSON.stringify(buildPayload()),
       });
       var rpc = await res.json();
@@ -258,9 +244,9 @@ producción. Referencia completa en
         return;
       }
 
-      var payload = JSON.parse(rpc.result.content[0].text);
+      var payload = rpc.result.content ? JSON.parse(rpc.result.content[0].text) : rpc.result;
       if (rpc.result.isError) {
-        // Error de HERRAMIENTA (falta plan, DPA...). HTTP sigue en 200: así
+        // Error de HERRAMIENTA (argumentos no válidos, falta la clave...). HTTP sigue en 200: así
         // lo prescribe la especificación de MCP.
         statusEl.textContent = "la herramienta devolvió un error (" + ms + " ms) — HTTP " + res.status;
         statusEl.className = "status err";
