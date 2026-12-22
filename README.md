@@ -26,7 +26,7 @@ Sin clave   tools/list y la herramienta cobertura
 |---|---|---|
 | `cobertura` | Países, identificador que pide cada uno y precios | Gratis, sin clave |
 | `verificar_empresa` | Existencia e identidad legal en el registro oficial | 0,05 € |
-| `habilitaciones` | Registros sectoriales y autonómicos (España) | 0,05 € |
+| `habilitaciones` | Cinco registros autonómicos de España: cooperativas de Andalucía y Galicia, seguridad industrial de Cataluña, empresas instaladoras de Aragón y centros sociales de Madrid | 0,05 € |
 | `contratos_y_ayudas` | Contratos públicos y ayudas | 0,10 € |
 | `riesgo_sanciones` | Cribado en las listas de la UE, la ONU, OFAC y Reino Unido | 0,25 € |
 | `verificar_empresa_registro` | Hoja registral y actos del BORME (España) | 0,50 € |
