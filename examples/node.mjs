@@ -1,13 +1,13 @@
-#!/usr/bin/env node
-// Cliente MCP mínimo en Node.js — sin dependencias, `fetch` nativo (Node 18+).
-//
-//   node node.mjs entity_lookup '{"q":"A28015865"}'
-//   node node.mjs                       # sin argumentos: prueba las 6 abiertas
-
+// Cliente mínimo del MCP de ENTIA en Node 18+ (fetch nativo, sin dependencias).
+// Con ENTIA_API_KEY definida se hace además una consulta de pago (0,05 €).
 const MCP = "https://mcp.entia.systems/mcp";
+const key = process.env.ENTIA_API_KEY;
 
-async function callTool(name, args, key) {
-  const headers = { "Content-Type": "application/json" };
+async function call(name, args) {
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+  };
   if (key) headers["X-ENTIA-Key"] = key;
   const res = await fetch(MCP, {
     method: "POST",
@@ -20,48 +20,16 @@ async function callTool(name, args, key) {
     }),
   });
   const rpc = await res.json();
-  if (rpc.error) {
-    // Error de PROTOCOLO (tool/argumentos desconocidos). Distinto del error de
-    // negocio de abajo, que viaja dentro de un result correcto.
-    throw new Error(`[${rpc.error.code}] ${rpc.error.message}`);
-  }
-  const payload = JSON.parse(rpc.result.content[0].text);
-  if (rpc.result.isError) {
-    // Error de HERRAMIENTA (falta plan, DPA, etc.). HTTP puede seguir siendo
-    // 200: así lo prescribe la especificación de MCP para que un modelo lea
-    // el error sin salir del protocolo.
-    console.error(`[tool error] ${payload.error}: ${payload.message}`);
-    if (payload.checkout_url) console.error(`  -> ${payload.checkout_url}`);
-    return payload;
-  }
-  return payload;
+  if (rpc.error) throw new Error(rpc.error.message);
+  const text = rpc.result.content[0].text;
+  if (rpc.result.isError) throw new Error(text);
+  return JSON.parse(text);
 }
 
-const OPEN_TOOLS = [
-  ["entity_lookup", { q: "A28015865" }],
-  ["search_entities", { q: "dental", country: "es", city: "Madrid", sector: "dental", limit: 3 }],
-  ["verify_vat", { q: "IE6388047V" }],
-  ["get_showcase", {}],
-  ["get_platform_stats", {}],
-  ["get_entia_home", { country: "es", sector: "dental", city: "madrid", slug: "albus-dental-studio-dentista-en-mirasierra" }],
-];
+console.log(JSON.stringify(await call("cobertura", { pais: "ES" }), null, 2));
 
-async function main() {
-  const [name, argsJson] = process.argv.slice(2);
-  if (name) {
-    const args = argsJson ? JSON.parse(argsJson) : {};
-    const out = await callTool(name, args);
-    console.log(JSON.stringify(out, null, 2));
-    return;
-  }
-  for (const [tool, args] of OPEN_TOOLS) {
-    console.log(`=== ${tool} ===`);
-    const out = await callTool(tool, args);
-    console.log(JSON.stringify(out, null, 2).slice(0, 400) + "\n...\n");
-  }
+if (key) {
+  console.log(JSON.stringify(await call("verificar_empresa", { nif: "A28015865" }), null, 2));
+} else {
+  console.log("Define ENTIA_API_KEY para probar verificar_empresa. Clave: https://entia.systems/mcp-setup");
 }
-
-main().catch((err) => {
-  console.error(err.message);
-  process.exit(1);
-});
