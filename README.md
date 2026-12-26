@@ -19,24 +19,30 @@ ENTIA comprueba una empresa en su registro oficial antes de que tu agente la con
 Endpoint    https://mcp.entia.systems/mcp
 Transporte  Streamable HTTP (JSON-RPC 2.0)
 Clave       cabecera X-ENTIA-Key, Authorization: Bearer u OAuth 2.1
-Sin clave   tools/list y la herramienta cobertura
+Sin clave   tools/list y la herramienta coverage_and_prices
 ```
 
 | Herramienta | Qué responde | Precio (Por uso, sin impuestos) |
 |---|---|---|
-| `cobertura` | Países, identificador que pide cada uno y precios | Gratis, sin clave |
-| `verificar_empresa` | Existencia e identidad legal en el registro oficial | 0,05 € |
-| `habilitaciones` | Cinco registros autonómicos de España: cooperativas de Andalucía y Galicia, seguridad industrial de Cataluña, empresas instaladoras de Aragón y centros sociales de Madrid | 0,05 € |
-| `contratos_y_ayudas` | Contratos públicos y ayudas | 0,10 € |
-| `riesgo_sanciones` | Cribado en las listas de la UE, la ONU, OFAC y Reino Unido | 0,25 € |
-| `verificar_empresa_registro` | Hoja registral y actos del BORME (España) | 0,50 € |
-| `expediente_contraparte` | Todas las comprobaciones en una llamada y un recibo | 1,50 € |
-| `vigilar_contraparte` | Avisos diarios sobre una empresa | 0,20 € por empresa y mes |
+| `coverage_and_prices` | Países, identificador que pide cada uno y precios | Gratis, sin clave |
+| `verify_company` | Existencia e identidad legal en el registro oficial | 0,05 € |
+| `spain_regional_registers` | Cinco registros autonómicos de España: cooperativas de Andalucía y Galicia, seguridad industrial de Cataluña, empresas instaladoras de Aragón y centros sociales de Madrid | 0,05 € |
+| `public_contracts_and_grants` | Contratos públicos y ayudas | 0,10 € |
+| `screen_sanctions` | Cribado en las listas consolidadas de la UE, la ONU y Reino Unido y en la lista SDN de la OFAC (EE. UU.) | 0,25 € |
+| `spain_commercial_registry` | Hoja registral y actos del BORME (España) | 0,50 € |
+| `counterparty_due_diligence_report` | Todas las comprobaciones en una llamada y un recibo | 1,50 € |
+| `monitor_company` | Avisos diarios sobre una empresa | 0,20 € por empresa y mes |
+| `spain_market_report` | Informe de mercado de un grupo empresarial en telecomunicaciones o electricidad, con datos de la CNMC (España) | 9,90 € |
 
-No hay plan gratuito. Se cobra la consulta con dato; en `riesgo_sanciones`, cada cribado completo.
+**Las primeras 50 consultas con dato son gratis** para cada cliente, una sola vez, sin tarjeta y con el correo verificado:
+[entia.systems/mcp-setup#free](https://entia.systems/mcp-setup#free). El expediente, la vigilancia y el informe de mercado
+se pagan siempre. Al acabar las 50 no se cobra nada de forma automática. Después se cobra la consulta con dato; en
+`screen_sanctions`, cada cribado completo.
 
-Se pueden comprobar 16.405.439 empresas en 6 registros nacionales (Francia, Reino Unido, Noruega, España, Estonia e
-Irlanda), además de Finlandia y de 3.130.845 entidades con LEI activo. Recuento del 21-12-2026; `cobertura` da la cifra
+Los nombres están en inglés desde el 23-12-2026. Los nombres anteriores en español siguen funcionando.
+
+Se pueden comprobar 16.368.122 empresas en 6 registros nacionales (Francia, Reino Unido, Noruega, España, Estonia e
+Irlanda), además de Finlandia y de 3.135.115 entidades con LEI activo. Recuento del 24-12-2026; `coverage_and_prices` da la cifra
 vigente.
 
 ## Probarlo
@@ -51,7 +57,7 @@ Para la página, abre `index.html` con doble clic o sírvelo con `python3 -m htt
 
 | Fichero | Qué hace |
 |---|---|
-| [`examples/curl.sh`](./examples/curl.sh) | Lista las herramientas y llama a `cobertura`; con `ENTIA_API_KEY`, también a `verificar_empresa` |
+| [`examples/curl.sh`](./examples/curl.sh) | Lista las herramientas y llama a `coverage_and_prices`; con `ENTIA_API_KEY`, también a `verify_company` |
 | [`examples/node.mjs`](./examples/node.mjs) | Lo mismo en Node, sin dependencias |
 | [`examples/python.py`](./examples/python.py) | Lo mismo en Python, sin dependencias |
 

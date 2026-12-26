@@ -73,7 +73,7 @@ producción. Referencia completa en
 <div class="badges">
   <span class="badge ok">CORS abierto — verificado</span>
   <span class="badge">JSON-RPC 2.0</span>
-  <span class="badge">8 herramientas · cobertura es gratis y sin clave</span>
+  <span class="badge">9 herramientas · coverage_and_prices es gratis y sin clave</span>
 </div>
 
 <div class="panel">
@@ -96,9 +96,11 @@ producción. Referencia completa en
 </div>
 
 <div class="panel">
-  <h2><span class="n">03</span> Las 7 herramientas de pago</h2>
+  <h2><span class="n">03</span> Las 8 herramientas con clave</h2>
   <p style="color:#c0cad9">Verificar una empresa, cribar sanciones, ver contratos y ayudas, habilitaciones, hoja registral,
-  expediente completo y vigilancia necesitan una clave. Se paga por consulta con dato, desde 0,05 € sin impuestos.
+  expediente completo, vigilancia e informe de mercado necesitan una clave. Las primeras 50 consultas con dato son
+  gratis, una vez por cliente, con el correo verificado; el expediente, la vigilancia y el informe de mercado se pagan
+  siempre. Después se paga por consulta con dato, desde 0,05 € sin impuestos.
   <a href="https://entia.systems/mcp-setup" target="_blank" rel="noopener">Consigue una clave</a>.</p>
 </div>
 
@@ -116,19 +118,19 @@ producción. Referencia completa en
 
   var MCP_ENDPOINT = "https://mcp.entia.systems/mcp";
 
-  // Lo que el servidor responde sin clave: la lista de tools y `cobertura`.
-  // Las otras 7 tools necesitan una clave de https://entia.systems/mcp-setup;
+  // Lo que el servidor responde sin clave: la lista de tools y `coverage_and_prices`.
+  // Las otras 8 tools necesitan una clave de https://entia.systems/mcp-setup;
   // esta página no la pide a propósito.
   var TOOLS = [
     {
-      name: "cobertura",
+      name: "coverage_and_prices",
       question: "Países, identificadores y precios (gratis)",
-      fields: [{ key: "pais", label: "País: ES, FR, GB, NO, FI, EE, IE o LEI (vacío = todos)", value: "ES" }],
+      fields: [{ key: "country", label: "País: ES, FR, GB, NO, FI, EE, IE o LEI (vacío = todos)", value: "ES" }],
     },
     {
       name: "tools/list",
       method: "tools/list",
-      question: "Las 8 herramientas y sus parámetros",
+      question: "Las 9 herramientas y sus parámetros",
       fields: [],
     },
   ];

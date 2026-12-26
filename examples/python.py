@@ -1,6 +1,6 @@
 """Cliente mínimo del MCP de ENTIA en Python 3 (urllib, sin dependencias).
 
-Con ENTIA_API_KEY definida se hace además una consulta de pago (0,05 €).
+Con ENTIA_API_KEY definida se hace además una consulta de verify_company (0,05 €, o gratis dentro de las 50 primeras).
 """
 import json
 import os
@@ -36,8 +36,8 @@ def call(name, arguments):
 
 
 if __name__ == "__main__":
-    print(json.dumps(call("cobertura", {"pais": "ES"}), indent=2, ensure_ascii=False))
+    print(json.dumps(call("coverage_and_prices", {"country": "ES"}), indent=2, ensure_ascii=False))
     if KEY:
-        print(json.dumps(call("verificar_empresa", {"nif": "A28015865"}), indent=2, ensure_ascii=False))
+        print(json.dumps(call("verify_company", {"country": "ES", "company_id": "A28015865"}), indent=2, ensure_ascii=False))
     else:
-        print("Define ENTIA_API_KEY para probar verificar_empresa. Clave: https://entia.systems/mcp-setup")
+        print("Define ENTIA_API_KEY para probar verify_company. Clave: https://entia.systems/mcp-setup")
