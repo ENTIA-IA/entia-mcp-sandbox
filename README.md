@@ -39,6 +39,9 @@ Sin clave   tools/list y la herramienta coverage_and_prices
 se pagan siempre. Al acabar las 50 no se cobra nada de forma automática. Después se cobra la consulta con dato; en
 `screen_sanctions`, cada cribado completo.
 
+Hasta el 10-01-2027, `verify_company`, `spain_regional_registers` y `public_contracts_and_grants` dan a cada usuario 3
+respuestas de prueba en total sin clave.
+
 Los nombres están en inglés desde el 23-12-2026. Los nombres anteriores en español siguen funcionando.
 
 Se pueden comprobar 16.368.122 empresas en 6 registros nacionales (Francia, Reino Unido, Noruega, España, Estonia e
